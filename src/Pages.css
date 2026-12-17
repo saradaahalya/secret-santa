@@ -101,6 +101,75 @@
   font-size: 0.9rem;
 }
 
+.draw-prompt {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.paper-pile {
+  position: relative;
+  width: min(100%, 280px);
+  margin: 24px auto;
+  perspective: 800px;
+}
+
+.flow-card .paper-card {
+  position: absolute;
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: 104px;
+  margin: auto;
+  border: 1px solid #cfc6bc;
+  border-radius: 12px;
+  background: #fffefa;
+  color: #342d26;
+  box-shadow: 0 4px 12px rgb(52 38 22 / 12%);
+  transform-origin: center;
+  transition: transform 550ms ease, background-color 550ms ease;
+}
+
+.flow-card .paper-card.is-unfolding {
+  transform: rotateX(180deg);
+  background: #f7f4ef;
+}
+
+.flow-card .paper-card:disabled {
+  cursor: wait;
+  opacity: 1;
+}
+
+.wishlist-label {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
+.wishlist-text {
+  padding: 14px;
+  border: 1px solid #e8e1d8;
+  border-radius: 8px;
+  background: #fffefa;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.draw-status {
+  margin-top: 24px;
+  font-size: 0.9rem;
+}
+
+.room-complete {
+  font-weight: 700;
+}
+
+.text-button {
+  min-height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #74352f !important;
+  text-decoration: underline;
+}
+
 @media (max-width: 520px) {
   .flow-card {
     padding: 26px 20px;

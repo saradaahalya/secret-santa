@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ensureSignedIn } from './firebase.js';
 import {
+  completeRoomIfReady,
+  createDrawIfNeeded,
+  getMyPick,
   getRoom,
   joinRoom,
+  revealPick,
   subscribeToMembers,
   subscribeToRoom,
 } from './roomService.js';
@@ -33,6 +37,7 @@ export default function Room() {
   const navigate = useNavigate();
   const [uid, setUid] = useState('');
   const [room, setRoom] = useState(null);
+  const [loadedCode, setLoadedCode] = useState('');
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [membersLoaded, setMembersLoaded] = useState(false);
@@ -43,6 +48,40 @@ export default function Room() {
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState('');
+  const [drawReady, setDrawReady] = useState(false);
+  const [drawError, setDrawError] = useState('');
+  const [drawAttempt, setDrawAttempt] = useState(0);
+  const [pick, setPick] = useState(null);
+  const [pickLoading, setPickLoading] = useState(false);
+  const [pickError, setPickError] = useState('');
+  const [pickLoadAttempt, setPickLoadAttempt] = useState(0);
+  const [unfoldingCard, setUnfoldingCard] = useState(null);
+  const [revealBusy, setRevealBusy] = useState(false);
+  const [revealComplete, setRevealComplete] = useState(false);
+  const [completionError, setCompletionError] = useState('');
+  const [completionAttempt, setCompletionAttempt] = useState(0);
+  const revealTimer = useRef(null);
+  const revealStarted = useRef(false);
+  const currentCode = useRef(code);
+  currentCode.current = code;
+
+  const currentMember = members.find((member) => member.id === uid);
+  const foldedCount = members.filter((member) => member.folded === true).length;
+  const roomIsLoaded = loadedCode === code && !loading && room !== null;
+  const allPapersFolded =
+    roomIsLoaded &&
+    membersLoaded &&
+    members.length === room.capacity &&
+    foldedCount === room.capacity;
+  const memberHasPicked = currentMember?.hasPicked === true || revealComplete;
+  const pickedCount = members.filter((member) => member.hasPicked === true).length;
+  const everyoneFinished =
+    roomIsLoaded &&
+    membersLoaded &&
+    members.length === room.capacity &&
+    members.every(
+      (member) => member.hasPicked === true && member.isChosen === true,
+    );
 
   useEffect(() => {
     let active = true;
@@ -50,11 +89,26 @@ export default function Room() {
     let unsubscribeMembers = () => {};
 
     setLoading(true);
+    setLoadedCode('');
     setRoom(null);
     setMembers([]);
     setMembersLoaded(false);
     setUid('');
     setPageError('');
+    setDrawReady(false);
+    setDrawError('');
+    setDrawAttempt(0);
+    setPick(null);
+    setPickError('');
+    setPickLoadAttempt(0);
+    setUnfoldingCard(null);
+    setRevealBusy(false);
+    setRevealComplete(false);
+    revealStarted.current = false;
+    setCompletionError('');
+    setCompletionAttempt(0);
+    setCopied(false);
+    setCopyError('');
 
     async function loadRoom() {
       try {
@@ -69,6 +123,7 @@ export default function Room() {
           return;
         }
         setRoom(initialRoom);
+        setLoadedCode(code);
         setLoading(false);
 
         if (!initialRoom) {
@@ -115,6 +170,111 @@ export default function Room() {
     };
   }, [code]);
 
+  useEffect(() => () => {
+    if (revealTimer.current !== null) {
+      window.clearTimeout(revealTimer.current);
+      revealTimer.current = null;
+    }
+  }, [code]);
+
+  useEffect(() => {
+    if (!roomIsLoaded || !membersLoaded || !currentMember?.hasPicked || pick) {
+      return undefined;
+    }
+
+    let active = true;
+    setPickLoading(true);
+    setPickError('');
+
+    getMyPick(code, uid)
+      .then((memberPick) => {
+        if (!memberPick) {
+          throw new Error('Your draw result is not available yet.');
+        }
+        if (active) {
+          setPick(memberPick);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setPickError(`Could not load your draw: ${error.message}`);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setPickLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    code,
+    uid,
+    roomIsLoaded,
+    membersLoaded,
+    currentMember?.hasPicked,
+    pick,
+    pickLoadAttempt,
+  ]);
+
+  useEffect(() => {
+    if (!roomIsLoaded || !currentMember || !allPapersFolded) {
+      return undefined;
+    }
+
+    let active = true;
+    setDrawReady(false);
+    setDrawError('');
+
+    createDrawIfNeeded(code)
+      .then(() => {
+        if (active) {
+          setDrawReady(true);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setDrawError(`Could not prepare the draw: ${error.message}`);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    code,
+    uid,
+    roomIsLoaded,
+    currentMember?.id,
+    allPapersFolded,
+    drawAttempt,
+  ]);
+
+  useEffect(() => {
+    if (
+      !roomIsLoaded ||
+      room.status === 'done' ||
+      !everyoneFinished
+    ) {
+      return undefined;
+    }
+
+    let active = true;
+    setCompletionError('');
+
+    completeRoomIfReady(code).catch((error) => {
+      if (active) {
+        setCompletionError(`Could not close the room: ${error.message}`);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [code, roomIsLoaded, room?.status, everyoneFinished, members, completionAttempt]);
+
   async function handleJoin(event) {
     event.preventDefault();
     setFormError('');
@@ -156,7 +316,50 @@ export default function Room() {
     }
   }
 
-  if (loading) {
+  function handlePaperTap(index) {
+    if (!drawReady || revealBusy || memberHasPicked || revealStarted.current) {
+      return;
+    }
+
+    revealStarted.current = true;
+    setUnfoldingCard(index);
+    setRevealBusy(true);
+    revealTimer.current = window.setTimeout(async () => {
+      try {
+        const memberPick = await revealPick(code, uid);
+        if (currentCode.current === code) {
+          setPick(memberPick);
+          setRevealComplete(true);
+          setPickError('');
+        }
+      } catch (error) {
+        if (currentCode.current === code) {
+          setPickError(`Could not reveal your draw: ${error.message}`);
+          setUnfoldingCard(null);
+          revealStarted.current = false;
+        }
+      } finally {
+        if (currentCode.current === code) {
+          setRevealBusy(false);
+          revealTimer.current = null;
+        }
+      }
+    }, 600);
+  }
+
+  function renderInvitePanel() {
+    return (
+      <div className="invite-panel">
+        <p>Room code: <strong>{code}</strong></p>
+        <button type="button" onClick={copyInviteLink}>
+          {copied ? 'Copied!' : 'Copy invite link'}
+        </button>
+        {copyError && <p className="flow-error" role="alert">{copyError}</p>}
+      </div>
+    );
+  }
+
+  if (loading || loadedCode !== code) {
     return (
       <RoomLayout>
         <p>Loading room...</p>
@@ -192,27 +395,126 @@ export default function Room() {
     );
   }
 
-  const currentMember = members.find((member) => member.id === uid);
   if (currentMember) {
-    const foldedCount = members.filter((member) => member.folded === true).length;
+    if (memberHasPicked) {
+      if (pickLoading && !pick) {
+        return (
+          <RoomLayout>
+            <p>Loading your draw...</p>
+          </RoomLayout>
+        );
+      }
+
+      if (pickError && !pick) {
+        return (
+          <RoomLayout>
+            <h1>Your draw</h1>
+            <p className="flow-error" role="alert">{pickError}</p>
+            <button type="button" onClick={() => setPickLoadAttempt((attempt) => attempt + 1)}>
+              Try again
+            </button>
+          </RoomLayout>
+        );
+      }
+
+      if (!pick) {
+        return (
+          <RoomLayout>
+            <p>Loading your draw...</p>
+          </RoomLayout>
+        );
+      }
+
+      return (
+        <RoomLayout>
+          <p className="page-eyebrow">Room {code}</p>
+          <h1>You are the Secret Santa of {pick.targetName}</h1>
+          <p className="wishlist-label">Their wishlist:</p>
+          <p className="wishlist-text">{pick.targetWishlist}</p>
+          <p className="draw-status">{pickedCount} of {room.capacity} people have drawn</p>
+          {room.status === 'done' && (
+            <p className="room-complete">
+              All done! Everyone has drawn their person. Happy gifting!
+            </p>
+          )}
+          {completionError && (
+            <p className="flow-error" role="alert">
+              {completionError}{' '}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setCompletionAttempt((attempt) => attempt + 1)}
+              >
+                Try again
+              </button>
+            </p>
+          )}
+          {renderInvitePanel()}
+        </RoomLayout>
+      );
+    }
+
+    if (!allPapersFolded) {
+      return (
+        <RoomLayout>
+          <p className="page-eyebrow">Room {code}</p>
+          <h1>Your paper is folded, {currentMember.name}</h1>
+          <p className="folded-count">{foldedCount} of {room.capacity} papers folded</p>
+          <p>Waiting for everyone to write their paper...</p>
+          {renderInvitePanel()}
+        </RoomLayout>
+      );
+    }
+
+    if (!drawReady) {
+      return (
+        <RoomLayout>
+          <p className="page-eyebrow">Room {code}</p>
+          <h1>Your paper is folded, {currentMember.name}</h1>
+          <p className="folded-count">{foldedCount} of {room.capacity} papers folded</p>
+          {drawError ? (
+            <>
+              <p className="flow-error" role="alert">{drawError}</p>
+              <button type="button" onClick={() => setDrawAttempt((attempt) => attempt + 1)}>
+                Try again
+              </button>
+            </>
+          ) : (
+            <p>Preparing the draw...</p>
+          )}
+          {renderInvitePanel()}
+        </RoomLayout>
+      );
+    }
 
     return (
       <RoomLayout>
         <p className="page-eyebrow">Room {code}</p>
         <h1>Your paper is folded, {currentMember.name}</h1>
-        <p className="folded-count">{foldedCount} of {room.capacity} papers folded</p>
-        <p>
-          {foldedCount === room.capacity
-            ? 'Everyone has written their paper! The draw will be available soon.'
-            : 'Waiting for everyone to write their paper...'}
-        </p>
-        <div className="invite-panel">
-          <p>Invite others with room code <strong>{code}</strong></p>
-          <button type="button" onClick={copyInviteLink}>
-            {copied ? 'Copied!' : 'Copy invite link'}
-          </button>
-          {copyError && <p className="flow-error" role="alert">{copyError}</p>}
+        <p className="draw-prompt">Everyone has folded their paper. Pick one!</p>
+        <div
+          className="paper-pile"
+          style={{ height: `${110 + room.capacity * 2}px` }}
+          role="group"
+          aria-label="Pile of folded papers"
+        >
+          {Array.from({ length: room.capacity }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`paper-card${unfoldingCard === index ? ' is-unfolding' : ''}`}
+              style={{ top: `${index * 2}px`, zIndex: room.capacity - index }}
+              disabled={revealBusy || memberHasPicked}
+              onClick={() => handlePaperTap(index)}
+              aria-label="Tap a folded paper to reveal your draw"
+            >
+              Folded paper
+            </button>
+          ))}
         </div>
+        {revealBusy && <p>Unfolding your paper...</p>}
+        {pickError && <p className="flow-error" role="alert">{pickError}</p>}
+        {renderInvitePanel()}
       </RoomLayout>
     );
   }
