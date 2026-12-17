@@ -1,13 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Admin from './Admin.jsx';
-
-function Home() {
-  return <h1>Home</h1>;
-}
-
-function Room() {
-  return <h1>Room</h1>;
-}
+import Home from './Home.jsx';
+import Room from './Room.jsx';
 
 export default function App() {
   return (
