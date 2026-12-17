@@ -1,177 +1,395 @@
 .flow-page {
   display: grid;
-  min-height: 100vh;
+  width: 100%;
+  min-height: calc(100vh - 150px);
   place-items: center;
-  padding: 24px;
+  padding: clamp(18px, 4vw, 38px);
   box-sizing: border-box;
-  background: #f7f4ef;
+  overflow-x: clip;
 }
 
 .flow-card {
-  width: min(100%, 520px);
-  padding: 36px;
-  border: 1px solid #e8e1d8;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 16px 40px rgb(52 38 22 / 8%);
+  width: min(100%, 700px);
+  margin: auto;
 }
 
-.flow-card h1 {
-  margin: 0 0 24px;
-  font-size: clamp(1.8rem, 5vw, 2.4rem);
-  line-height: 1.15;
+.room-card .santa-paper__surface {
+  padding: clamp(30px, 5vw, 50px);
+  color: var(--red-deep);
 }
 
-.flow-form {
+.room-card h1 {
+  margin: 0 0 20px;
+  color: var(--red-deep);
+  font-family: 'Italiana', serif;
+  font-size: clamp(1.9rem, 5.5vw, 3rem);
+  font-weight: 400;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.page-eyebrow {
+  margin: 0 0 10px;
+  color: var(--red);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.room-card p {
+  color: var(--red);
+  line-height: 1.6;
+}
+
+.room-card .flow-form {
   display: grid;
   gap: 12px;
 }
 
 .flow-form label {
-  font-weight: 600;
+  color: var(--red-deep);
+  font-weight: 650;
 }
 
 .flow-form input,
 .flow-form textarea {
   width: 100%;
-  padding: 12px;
+  min-width: 0;
+  padding: 12px 14px;
   box-sizing: border-box;
-  border: 1px solid #cfc6bc;
-  border-radius: 8px;
+  border: 1px solid rgb(143 10 10 / 42%);
+  border-radius: 10px;
+  background: rgb(251 240 217 / 78%);
+  color: var(--red);
   font: inherit;
+}
+
+.room-card.letter-paper .santa-paper__surface {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 33px,
+      rgb(143 10 10 / 8%) 34px 35px
+    ),
+    radial-gradient(ellipse at 20% 5%, #fff8e9 0%, transparent 58%),
+    linear-gradient(145deg, var(--cream-soft), var(--cream));
+}
+
+.room-card.letter-paper .flow-form input,
+.room-card.letter-paper .flow-form textarea {
+  background-color: rgb(251 240 217 / 82%);
 }
 
 .flow-form textarea {
+  min-height: 130px;
   resize: vertical;
+  line-height: 1.6;
 }
 
-.flow-card button {
-  min-height: 46px;
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: #9c3d35;
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 650;
-}
-
-.flow-card button:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
-.flow-error {
-  margin: 0;
-  color: #a32626;
-  font-size: 0.9rem;
-}
-
-.small-link {
-  display: inline-block;
-  margin-top: 20px;
-  color: #74352f;
-  font-size: 0.9rem;
-}
-
-.page-eyebrow {
-  margin: 0 0 10px;
-  color: #9c3d35;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.folded-count {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.invite-panel {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid #e8e1d8;
+.flow-form input::placeholder,
+.flow-form textarea::placeholder {
+  color: rgb(143 10 10 / 50%);
 }
 
 .field-hint {
   margin: -4px 0 4px;
-  color: #625a52;
+  color: rgb(143 10 10 / 78%) !important;
+  font-size: 0.88rem;
+}
+
+.flow-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--red-bright);
+  background: rgb(196 22 28 / 7%);
+  color: var(--red) !important;
   font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.room-card button:not(.paper-card):not(.text-button) {
+  min-height: 46px;
+  padding: 11px 20px;
+  border: 1px solid rgb(143 10 10 / 28%);
+  border-radius: 999px;
+  background: var(--red-deep);
+  color: var(--cream);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.room-card button:not(.paper-card):not(.text-button):hover:not(:disabled) {
+  background: var(--red);
+  transform: translateY(-1px);
+}
+
+.room-card button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.room-wax-seal {
+  display: grid;
+  margin: 25px auto -5px;
+}
+
+.folded-count {
+  margin: 12px 0 6px;
+  color: var(--red-deep) !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.folded-progress {
+  width: 100%;
+  height: 12px;
+  margin: 12px 0 18px;
+  overflow: hidden;
+  border: 1px solid rgb(143 10 10 / 30%);
+  border-radius: 999px;
+  background: rgb(143 10 10 / 10%);
+}
+
+.folded-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--red-bright));
+  transition: width 350ms ease;
+}
+
+.invite-panel {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(143 10 10 / 22%);
+}
+
+.invite-panel p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.invite-panel strong {
+  color: var(--red-deep);
+  letter-spacing: 0.12em;
+}
+
+.invite-panel button {
+  width: auto;
 }
 
 .draw-prompt {
-  font-size: 1.15rem;
-  font-weight: 650;
+  color: var(--red-deep) !important;
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
 }
 
 .paper-pile {
-  position: relative;
-  width: min(100%, 280px);
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 14px;
   margin: 24px auto;
-  perspective: 800px;
+  perspective: 900px;
 }
 
-.flow-card .paper-card {
+.room-card .paper-card {
+  --paper-tilt: 0deg;
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 92px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 22px 10px 12px;
+  border: 1px solid rgb(143 10 10 / 22%);
+  border-radius: 6px 3px 7px 4px;
+  background: linear-gradient(145deg, #fff8e9, var(--cream));
+  box-shadow: 0 4px 12px rgb(42 3 6 / 16%);
+  color: var(--red);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  transform: rotate(var(--paper-tilt));
+  transform-origin: center;
+  transition: transform 550ms ease, background-color 550ms ease, box-shadow 180ms ease;
+}
+
+.paper-card::before {
   position: absolute;
+  top: 0;
   right: 0;
   left: 0;
-  width: 100%;
-  height: 104px;
-  margin: auto;
-  border: 1px solid #cfc6bc;
-  border-radius: 12px;
-  background: #fffefa;
-  color: #342d26;
-  box-shadow: 0 4px 12px rgb(52 38 22 / 12%);
-  transform-origin: center;
-  transition: transform 550ms ease, background-color 550ms ease;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 10px, var(--pink) 10px 20px);
+  content: '';
 }
 
-.flow-card .paper-card.is-unfolding {
-  transform: rotateX(180deg);
-  background: #f7f4ef;
+.paper-card > span:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 25px);
+  overflow-wrap: anywhere;
 }
 
-.flow-card .paper-card:disabled {
+.paper-card:nth-child(3n + 1) {
+  --paper-tilt: -2deg;
+}
+
+.paper-card:nth-child(3n + 2) {
+  --paper-tilt: 1.5deg;
+}
+
+.paper-card:nth-child(3n) {
+  --paper-tilt: -0.8deg;
+}
+
+.room-card .paper-card:hover:not(:disabled) {
+  box-shadow: 0 8px 16px rgb(42 3 6 / 24%);
+  transform: translateY(-3px) rotate(var(--paper-tilt));
+}
+
+.room-card .paper-card.is-unfolding {
+  background: var(--cream-soft);
+  transform: rotate(var(--paper-tilt)) rotateX(180deg);
+}
+
+.room-card .paper-card:disabled {
   cursor: wait;
   opacity: 1;
 }
 
+.draw-paper-seal {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 1;
+  width: 34px;
+  border-width: 1px;
+  box-shadow: 0 2px 6px rgb(42 3 6 / 20%);
+}
+
+.draw-result {
+  position: relative;
+  padding: 10px 6px;
+}
+
+.draw-result::before,
+.draw-result::after {
+  position: absolute;
+  top: 0;
+  color: var(--gold);
+  content: '✦';
+  font-size: 1.3rem;
+  text-shadow: 0 1px 5px rgb(212 175 106 / 45%);
+}
+
+.draw-result::before {
+  left: 0;
+}
+
+.draw-result::after {
+  right: 0;
+}
+
+.recipient-name {
+  display: inline-block;
+  color: var(--red);
+  font-family: 'Pinyon Script', cursive;
+  font-size: clamp(2.4rem, 8vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
 .wishlist-label {
-  margin-bottom: 8px;
-  font-weight: 650;
+  margin: 18px 0 8px;
+  color: var(--red-deep) !important;
+  font-weight: 700;
 }
 
 .wishlist-text {
-  padding: 14px;
-  border: 1px solid #e8e1d8;
-  border-radius: 8px;
-  background: #fffefa;
+  max-width: 100%;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid rgb(143 10 10 / 24%);
+  border-radius: 12px;
+  background: var(--cream);
+  box-shadow: inset 0 1px 4px rgb(42 3 6 / 5%);
+  color: var(--red);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .draw-status {
-  margin-top: 24px;
-  font-size: 0.9rem;
+  margin-top: 20px;
+  color: var(--red) !important;
+  font-size: 0.88rem;
 }
 
 .room-complete {
-  font-weight: 700;
+  color: var(--red-deep) !important;
+  font-family: 'Pinyon Script', cursive;
+  font-size: 1.7rem;
 }
 
 .text-button {
   min-height: auto !important;
   padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   background: transparent !important;
-  color: #74352f !important;
+  color: var(--red) !important;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.room-card.is-folding .santa-paper__surface {
+  animation: letter-fold 600ms ease-in-out;
+  transform-origin: top center;
+}
+
+@keyframes letter-fold {
+  0% { transform: perspective(900px) rotateX(0) scaleY(1); }
+  45% { transform: perspective(900px) rotateX(12deg) scaleY(0.94); }
+  100% { transform: perspective(900px) rotateX(0) scaleY(1); }
 }
 
 @media (max-width: 520px) {
-  .flow-card {
-    padding: 26px 20px;
+  .flow-page {
+    min-height: calc(100vh - 120px);
+    padding: 16px 10px;
+  }
+
+  .room-card .santa-paper__surface {
+    padding: 28px 20px;
+  }
+
+  .paper-pile {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 11px;
+  }
+
+  .room-card .paper-card {
+    min-height: 82px;
+    padding: 20px 8px 10px;
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-card *,
+  .folded-progress span {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

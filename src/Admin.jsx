@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createRoom } from './roomService.js';
 import { ensureSignedIn } from './firebase.js';
+import Paper from './components/Paper.jsx';
+import WaxSeal from './components/WaxSeal.jsx';
 import './Admin.css';
 
 const capacityMessage = 'Enter a whole number between 3 and 30.';
@@ -85,7 +87,7 @@ export default function Admin() {
 
   return (
     <main className="admin-page">
-      <section className="admin-card">
+      <Paper className="admin-card">
         <p className="admin-eyebrow">Secret Santa</p>
         <h1>Set up your Secret Santa room</h1>
 
@@ -140,7 +142,8 @@ export default function Admin() {
         )}
 
         {error && <p className="form-error" role="alert">{error}</p>}
-      </section>
+        <WaxSeal className="admin-wax-seal" />
+      </Paper>
     </main>
   );
 }

@@ -11,12 +11,17 @@ import {
   subscribeToMembers,
   subscribeToRoom,
 } from './roomService.js';
+import Paper from './components/Paper.jsx';
+import WaxSeal from './components/WaxSeal.jsx';
 import './Pages.css';
 
-function RoomLayout({ children }) {
+function RoomLayout({ children, className = '' }) {
   return (
     <main className="flow-page">
-      <section className="flow-card room-card">{children}</section>
+      <Paper className={`flow-card room-card ${className}`}>
+        {children}
+        <WaxSeal className="room-wax-seal" />
+      </Paper>
     </main>
   );
 }
@@ -428,9 +433,14 @@ export default function Room() {
       return (
         <RoomLayout>
           <p className="page-eyebrow">Room {code}</p>
-          <h1>You are the Secret Santa of {pick.targetName}</h1>
-          <p className="wishlist-label">Their wishlist:</p>
-          <p className="wishlist-text">{pick.targetWishlist}</p>
+          <div className="draw-result">
+            <h1>
+              You are the Secret Santa of{' '}
+              <span className="recipient-name">{pick.targetName}</span>
+            </h1>
+            <p className="wishlist-label">Their wishlist:</p>
+            <p className="wishlist-text">{pick.targetWishlist}</p>
+          </div>
           <p className="draw-status">{pickedCount} of {room.capacity} people have drawn</p>
           {room.status === 'done' && (
             <p className="room-complete">
@@ -460,6 +470,16 @@ export default function Room() {
           <p className="page-eyebrow">Room {code}</p>
           <h1>Your paper is folded, {currentMember.name}</h1>
           <p className="folded-count">{foldedCount} of {room.capacity} papers folded</p>
+          <div
+            className="folded-progress"
+            role="progressbar"
+            aria-label="Papers folded"
+            aria-valuemin={0}
+            aria-valuemax={room.capacity}
+            aria-valuenow={foldedCount}
+          >
+            <span style={{ width: `${(foldedCount / room.capacity) * 100}%` }} />
+          </div>
           <p>Waiting for everyone to write their paper...</p>
           {renderInvitePanel()}
         </RoomLayout>
@@ -494,7 +514,6 @@ export default function Room() {
         <p className="draw-prompt">Everyone has folded their paper. Pick one!</p>
         <div
           className="paper-pile"
-          style={{ height: `${110 + room.capacity * 2}px` }}
           role="group"
           aria-label="Pile of folded papers"
         >
@@ -503,12 +522,12 @@ export default function Room() {
               key={index}
               type="button"
               className={`paper-card${unfoldingCard === index ? ' is-unfolding' : ''}`}
-              style={{ top: `${index * 2}px`, zIndex: room.capacity - index }}
               disabled={revealBusy || memberHasPicked}
               onClick={() => handlePaperTap(index)}
               aria-label="Tap a folded paper to reveal your draw"
             >
-              Folded paper
+              <span>Folded paper</span>
+              <WaxSeal className="draw-paper-seal" />
             </button>
           ))}
         </div>
@@ -550,7 +569,7 @@ export default function Room() {
   }
 
   return (
-    <RoomLayout>
+    <RoomLayout className={`letter-paper${saving ? ' is-folding' : ''}`}>
       <p className="page-eyebrow">Room {code}</p>
       <h1>Join this Secret Santa room</h1>
       <form className="flow-form" onSubmit={handleJoin}>
@@ -564,6 +583,7 @@ export default function Room() {
           required
           onChange={(event) => setName(event.target.value)}
           autoComplete="name"
+          placeholder="Your name"
         />
         <label htmlFor="member-wishlist">Your wishlist</label>
         <textarea
@@ -574,6 +594,7 @@ export default function Room() {
           required
           onChange={(event) => setWishlist(event.target.value)}
           rows={5}
+          placeholder="Write what you'd like to receive"
         />
         <p className="field-hint">
           Write what you&apos;d like to receive. Your Secret Santa will read this.

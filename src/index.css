@@ -1,13 +1,67 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #242424;
-  background: #fff;
+  --red-deep: #2a0306;
+  --red: #8f0a0a;
+  --red-bright: #c4161c;
+  --cream: #f6e9cf;
+  --cream-soft: #fbf0d9;
+  --pink: #e8a5b0;
+  --gold: #d4af6a;
+
+  font-family: 'DM Sans', sans-serif;
+  color: var(--cream);
+  background: var(--red-deep);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 0;
+  background: var(--red-deep);
+}
+
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 0%, var(--red) 0%, var(--red-deep) 58%, #100103 100%);
+  background-attachment: fixed;
+  color: var(--cream);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--red-deep);
+  cursor: pointer;
+}
+
+input,
+textarea {
+  border: 1px solid var(--cream);
+  background: transparent;
+  color: var(--cream);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+}
+
+#root {
+  min-height: 100vh;
+  overflow-x: clip;
 }

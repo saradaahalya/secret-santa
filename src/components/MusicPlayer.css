@@ -1,0 +1,43 @@
+.music-toggle {
+  position: fixed;
+  z-index: 1000;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--cream);
+  border-radius: 50%;
+  background: var(--red-deep);
+  color: var(--cream);
+  box-shadow: 0 3px 12px rgb(16 1 3 / 45%);
+}
+
+.music-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.music-toggle:hover {
+  background: var(--red);
+}
+
+.music-toggle:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.music-toggle:disabled:hover {
+  background: var(--red-deep);
+}
+
+@media (max-width: 600px) {
+  .music-toggle {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 42px;
+    height: 42px;
+  }
+}

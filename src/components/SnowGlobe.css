@@ -1,0 +1,49 @@
+.globe-scene {
+  position: relative;
+  width: min(38vw, 430px);
+  margin: 0 auto;
+  filter: drop-shadow(0 22px 40px rgb(8 0 2 / 42%));
+  isolation: isolate;
+}
+
+.globe-scene::before {
+  position: absolute;
+  z-index: -1;
+  inset: 12% 2% 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(196 22 28 / 58%), transparent 68%);
+  content: '';
+  filter: blur(28px);
+}
+
+.globe-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.globe-flake {
+  fill: #fff8e9;
+  animation: globe-snowfall 7s ease-in-out infinite;
+  opacity: 0.8;
+}
+
+@keyframes globe-snowfall {
+  0%,
+  100% {
+    transform: translateY(-5px);
+    opacity: 0.15;
+  }
+
+  50% {
+    transform: translateY(28px);
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-flake {
+    animation: none;
+  }
+}

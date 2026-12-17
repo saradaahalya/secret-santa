@@ -1,0 +1,43 @@
+.snow-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: #fff8e9;
+  box-shadow: 0 0 6px rgb(255 248 233 / 45%);
+  animation-name: snowfall-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -2vh, 0);
+  }
+
+  30% {
+    transform: translate3d(calc(var(--snow-drift) * 0.35), 30vh, 0);
+  }
+
+  65% {
+    transform: translate3d(calc(var(--snow-drift) * -0.15), 65vh, 0);
+  }
+
+  100% {
+    transform: translate3d(var(--snow-drift), 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer {
+    display: none;
+  }
+}
