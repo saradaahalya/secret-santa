@@ -1,13 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
 import './MusicPlayer.css';
 
+const mutedStorageKey = 'santa-music-muted';
+
+function readMutedPreference() {
+  try {
+    return window.localStorage.getItem(mutedStorageKey) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function handlePlayPromise(playPromise, onSuccess) {
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(onSuccess).catch(() => {});
+  }
+}
+
 export default function MusicPlayer() {
   const audioRef = useRef(null);
-  const startedRef = useRef(false);
-  const stoppedRef = useRef(false);
+  const mutedRef = useRef(false);
+  const resumeAfterVisibilityRef = useRef(false);
   const removeInteractionListenersRef = useRef(() => {});
-  const [stopped, setStopped] = useState(false);
+  const [isMuted, setIsMuted] = useState(readMutedPreference);
+  const [isPlaying, setIsPlaying] = useState(false);
+  mutedRef.current = isMuted;
   const audioSrc = `${import.meta.env.BASE_URL}christmas.mp3`;
+  const isAudible = isPlaying && !isMuted;
+
+  function saveMutePreference(audio, muted) {
+    audio.muted = muted;
+    mutedRef.current = muted;
+    setIsMuted(muted);
+
+    try {
+      window.localStorage.setItem(mutedStorageKey, String(muted));
+    } catch {
+      return;
+    }
+  }
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -15,72 +46,83 @@ export default function MusicPlayer() {
       return undefined;
     }
 
-    let active = true;
-    audio.volume = 0.35;
+    audio.volume = 0.6;
+    audio.muted = mutedRef.current;
 
     function removeInteractionListeners() {
-      document.removeEventListener('pointerdown', handleFirstInteraction, true);
+      document.removeEventListener('click', handleFirstInteraction, true);
+      document.removeEventListener('touchend', handleFirstInteraction, true);
       document.removeEventListener('keydown', handleFirstInteraction, true);
     }
     removeInteractionListenersRef.current = removeInteractionListeners;
-
-    async function playAudio() {
-      if (!active || stoppedRef.current || document.hidden) {
-        return;
-      }
-
-      try {
-        await audio.play();
-        if (!active || stoppedRef.current || document.hidden) {
-          audio.pause();
-          return;
-        }
-
-        startedRef.current = true;
-        removeInteractionListeners();
-      } catch {
-        // Audible autoplay may be blocked until the visitor interacts with the page.
-      }
-    }
 
     function handleFirstInteraction(event) {
       if (event.target instanceof Element && event.target.closest('.music-toggle')) {
         return;
       }
-      playAudio();
+      if (mutedRef.current || !audio.paused) {
+        return;
+      }
+
+      handlePlayPromise(audio.play(), removeInteractionListeners);
+    }
+
+    function handleAudioPlay() {
+      setIsPlaying(true);
+    }
+
+    function handleAudioPause() {
+      setIsPlaying(false);
     }
 
     function handleVisibilityChange() {
       if (document.hidden) {
+        if (!audio.paused && !audio.muted) {
+          resumeAfterVisibilityRef.current = true;
+        }
         audio.pause();
-      } else if (startedRef.current && !stoppedRef.current) {
-        playAudio();
+      } else if (resumeAfterVisibilityRef.current && !audio.muted) {
+        handlePlayPromise(audio.play(), () => {
+          resumeAfterVisibilityRef.current = false;
+          removeInteractionListeners();
+        });
       }
     }
 
-    document.addEventListener('pointerdown', handleFirstInteraction, true);
+    audio.addEventListener('play', handleAudioPlay);
+    audio.addEventListener('pause', handleAudioPause);
+    document.addEventListener('click', handleFirstInteraction, true);
+    document.addEventListener('touchend', handleFirstInteraction, true);
     document.addEventListener('keydown', handleFirstInteraction, true);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    playAudio();
+
+    if (!mutedRef.current) {
+      handlePlayPromise(audio.play(), removeInteractionListeners);
+    }
 
     return () => {
-      active = false;
       removeInteractionListeners();
       removeInteractionListenersRef.current = () => {};
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      audio.removeEventListener('play', handleAudioPlay);
+      audio.removeEventListener('pause', handleAudioPause);
       audio.pause();
     };
   }, []);
 
-  function handleStop() {
-    stoppedRef.current = true;
-    setStopped(true);
-    removeInteractionListenersRef.current();
+  function handleToggle() {
     const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
+    if (!audio) {
+      return;
     }
+
+    if (audio.paused) {
+      saveMutePreference(audio, false);
+      handlePlayPromise(audio.play(), removeInteractionListenersRef.current);
+      return;
+    }
+
+    saveMutePreference(audio, !audio.muted);
   }
 
   return (
@@ -94,23 +136,23 @@ export default function MusicPlayer() {
       <button
         type="button"
         className="music-toggle"
-        aria-label={stopped ? 'Music stopped' : 'Stop music'}
-        title={stopped ? 'Music stopped' : 'Stop music'}
-        onClick={handleStop}
-        disabled={stopped}
+        aria-label={isAudible ? 'Mute music' : 'Play music'}
+        title={isAudible ? 'Mute music' : 'Play music'}
+        aria-pressed={isAudible}
+        onClick={handleToggle}
       >
-        {stopped ? (
+        {isAudible ? (
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 18V5l12-2v13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="6" cy="18" r="3" stroke="currentColor" strokeWidth="1.8" />
             <circle cx="18" cy="16" r="3" stroke="currentColor" strokeWidth="1.8" />
-            <path d="m3 3 18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         ) : (
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M9 18V5l12-2v13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="6" cy="18" r="3" stroke="currentColor" strokeWidth="1.8" />
             <circle cx="18" cy="16" r="3" stroke="currentColor" strokeWidth="1.8" />
+            <path d="m3 3 18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         )}
       </button>

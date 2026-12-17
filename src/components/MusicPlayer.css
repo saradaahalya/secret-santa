@@ -24,15 +24,6 @@
   background: var(--red);
 }
 
-.music-toggle:disabled {
-  cursor: default;
-  opacity: 0.72;
-}
-
-.music-toggle:disabled:hover {
-  background: var(--red-deep);
-}
-
 @media (max-width: 600px) {
   .music-toggle {
     right: max(14px, env(safe-area-inset-right));
